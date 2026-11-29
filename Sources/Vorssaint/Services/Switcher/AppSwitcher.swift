@@ -49,6 +49,7 @@ final class AppSwitcher: ObservableObject {
             if sessionActive, simpleModeEnabled, !usesWindowRow {
                 resizePanel(animated: !UserDefaults.standard.bool(forKey: DefaultsKey.switcherInstantSelection))
             }
+            refreshPeek()
         }
     }
     @Published private(set) var grid = SwitcherGrid.empty
@@ -2221,6 +2222,7 @@ final class AppSwitcher: ObservableObject {
         pendingShow?.cancel()
         pendingShow = nil
         panel?.orderOut(nil)
+        SwitcherPeek.shared.hide()
         unregisterSecureInputActionHotKeys()
         sessionItems = []
         sessionWindowServerSnapshot = nil
@@ -2324,6 +2326,14 @@ final class AppSwitcher: ObservableObject {
         panel.animationBehavior = .none
         panel.orderFrontRegardless()
         panel.animationBehavior = animationBehavior
+        refreshPeek()
+    }
+
+    /// Peeks the highlighted window behind the open switcher, when enabled.
+    private func refreshPeek() {
+        guard sessionActive, let panel, panel.isVisible else { return }
+        let item = windows.indices.contains(selectedIndex) ? windows[selectedIndex] : nil
+        SwitcherPeek.shared.show(item, below: panel.level)
     }
 
     /// A click outside cancels before the event continues through the session

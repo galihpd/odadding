@@ -427,6 +427,8 @@ enum SettingsDirectory {
                                        featureKeywords: [
                                         (.switcher, [s.switcherEnable, s.switcherInstantSelection,
                                                      s.switcherIgnoreHoverSelection,
+                                                     FeatureStrings.switcherPeek(language).windowsStyleTitle,
+                                                     FeatureStrings.switcherPeek(language).livePeekTitle,
                                                      FeatureStrings.switcherShortcuts(language).allWindows,
                                                      s.switcherWindowlessApps,
                                                      s.switcherMaxColumns,

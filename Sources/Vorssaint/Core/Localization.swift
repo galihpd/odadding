@@ -3534,7 +3534,7 @@ extension Strings {
         switcherCurrentSpaceOnlyCaption: "Lists windows from the current desktop. Fullscreen windows from other desktops also appear while “Show fullscreen windows” is on.",
         shelfFileMissing: "The file no longer exists",
         previewSizeSmall: "Small",
-        mixerSoundEffectsOutputTitle: "System sounds",
+        mixerSoundEffectsOutputTitle: "System",
         mixerSoundEffectsOutputTooltip: "Choose where alerts and sound effects play",
         monitorOpenActivityMonitor: "Open Activity Monitor",
         dockClickHide: "Click the Dock icon to hide the app",

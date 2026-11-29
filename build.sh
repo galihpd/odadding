@@ -267,6 +267,7 @@ if (( TEST )); then
         Sources/Vorssaint/Core/AppTheme.swift
         Sources/Vorssaint/Core/ThemeStrings.swift
         Sources/Vorssaint/Core/KeyboardHapticsStrings.swift
+        Sources/Vorssaint/Core/SwitcherPeekStrings.swift
         Sources/Vorssaint/Core/NotchStrings.swift
         Sources/Vorssaint/Core/NotchTourStrings.swift
         Sources/Vorssaint/Core/NotchEditorStrings.swift

@@ -30,6 +30,8 @@ struct SwitcherSettings: View {
     @AppStorage(DefaultsKey.switcherAppearanceDelay) private var switcherAppearanceDelay = SwitcherSupport.defaultAppearanceDelayMilliseconds
     @AppStorage(DefaultsKey.switcherInstantSelection) private var switcherInstantSelection = false
     @AppStorage(DefaultsKey.switcherIgnoreHoverSelection) private var switcherIgnoreHoverSelection = false
+    @AppStorage(DefaultsKey.switcherWindowsStyle) private var switcherWindowsStyle = false
+    @AppStorage(DefaultsKey.switcherLivePeek) private var switcherLivePeek = false
     @AppStorage(DefaultsKey.switcherMaxColumns) private var switcherMaxColumns = 0
     private var pages: SettingsPageStrings { FeatureStrings.settingsPages(l10n.language) }
     private var switcherEngaged: Bool { switcherEnabled && AppFeature.switcher.isAvailable }
@@ -242,6 +244,18 @@ struct SwitcherSettings: View {
             SettingsRow(symbol: "cursorarrow.slash", title: l10n.s.switcherIgnoreHoverSelection,
                         caption: l10n.s.switcherIgnoreHoverSelectionCaption) {
                 Toggle(l10n.s.switcherIgnoreHoverSelection, isOn: $switcherIgnoreHoverSelection).labelsHidden()
+            }
+            SettingsRow(symbol: "macwindow.on.rectangle",
+                        title: FeatureStrings.switcherPeek(l10n.language).windowsStyleTitle,
+                        caption: FeatureStrings.switcherPeek(l10n.language).windowsStyleCaption) {
+                Toggle(FeatureStrings.switcherPeek(l10n.language).windowsStyleTitle,
+                       isOn: $switcherWindowsStyle).labelsHidden()
+            }
+            SettingsRow(symbol: "eye",
+                        title: FeatureStrings.switcherPeek(l10n.language).livePeekTitle,
+                        caption: FeatureStrings.switcherPeek(l10n.language).livePeekCaption) {
+                Toggle(FeatureStrings.switcherPeek(l10n.language).livePeekTitle,
+                       isOn: $switcherLivePeek).labelsHidden()
             }
             SettingsRow(symbol: "magnifyingglass", title: l10n.s.switcherSearchPin,
                         caption: l10n.s.switcherSearchPinCaption) {

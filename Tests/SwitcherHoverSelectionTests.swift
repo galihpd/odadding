@@ -222,6 +222,12 @@ enum SwitcherHoverSelectionTests {
         func start() {}
         func stop() {}
     }
+    /// The window peek only draws an overlay; the selection paths under test
+    /// need nothing from it.
+    final class SwitcherPeek {
+        static let shared = SwitcherPeek()
+        func hide() {}
+    }
 
     class Fixture {
         let windowInventory = Inventory()
@@ -342,6 +348,7 @@ enum SwitcherHoverSelectionTests {
         func recomputeLayouts(for items: [SwitcherItem]) {}
         func resizePanel(animated: Bool = true) {}
         func cancelLetterConfirmation() {}
+        func refreshPeek() {}
         func stopObservingTermination() {}
         func unregisterSecureInputActionHotKeys() {}
         var recordedIDs: [String] = []

@@ -1031,6 +1031,7 @@ private struct WindowCard: View {
 
     @ObservedObject private var l10n = L10n.shared
     @AppStorage(DefaultsKey.minimalWindowPreviews) private var minimalPreviews = false
+    @AppStorage(DefaultsKey.switcherWindowsStyle) private var windowsStyle = false
     @State private var isHovering = false
     @State private var isCloseHovering = false
     @State private var suppressNextCommit = false
@@ -1058,6 +1059,79 @@ private struct WindowCard: View {
     private static let appBadgeArtworkInset: CGFloat = (appBadgeSize * 0.094).rounded()
 
     var body: some View {
+        if windowsStyle {
+            windowsStyleBody
+        } else {
+            standardBody
+        }
+    }
+
+    /// Alt-Tab on Windows: a header with the app icon and window title above
+    /// the thumbnail, the close button at the header's end, and a rounded
+    /// outline around the highlighted card.
+    private var windowsStyleBody: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                if let icon = window.appIcon {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                        .switcherHiddenAppBadge(window.isAppHidden, size: 9)
+                }
+                Text(window.isAppEntry ? window.appName : window.displayTitle)
+                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+                Spacer(minLength: 0)
+                if hasStatusBadges {
+                    HStack(spacing: 4) { statusBadges }
+                }
+                closeButton
+            }
+            .frame(height: 26)
+            ZStack {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.black.opacity(0.25))
+                if let preview {
+                    Image(decorative: preview, scale: 2)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                } else if window.isAppEntry {
+                    appEntryMark
+                } else if let icon = window.appIcon {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: SwitcherGridCard.fallbackIconSize,
+                               height: SwitcherGridCard.fallbackIconSize)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(SwitcherGridCard.padding)
+        .frame(width: SwitcherGridCard.width, height: SwitcherGridCard.height)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(isSelected ? Color.white.opacity(0.12) : (isHovering ? Color.white.opacity(0.06) : Color.clear))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(isSelected ? Color.white.opacity(0.85) : Color.clear, lineWidth: 3)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .onTapGesture {
+            guard !suppressNextCommit else { return }
+            onCommit()
+        }
+        .onHover { isHovering = $0 }
+        .accessibilityLabel(window.spokenLabel(noOpenWindow: l10n.s.switcherNoOpenWindow,
+                                               hiddenApp: l10n.s.panelHiddenItem,
+                                               otherDesktop: l10n.s.switcherOtherDesktop))
+    }
+
+    private var standardBody: some View {
         VStack(spacing: SwitcherGridCard.titleSpacing) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
