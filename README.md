@@ -1,72 +1,68 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/logo-dark.svg">
-    <img src="docs/assets/readme/logo.svg" width="220" alt="Vorssaint logo">
-  </picture>
+  <img src="Resources/Brand/AppIcon-Default.png" width="160" alt="Odadding app icon, a pink frosted donut">
 </p>
 
-<h1 align="center">Vorssaint</h1>
+<h1 align="center">Odadding</h1>
 
 <p align="center">
-  One menu bar icon doing the job of a dozen paid Mac apps.<br>
-  Install only what you use.
+  A personal fork of <a href="https://github.com/vorssaint/vorssaint-utils">Vorssaint</a>: one menu bar icon doing the job of a dozen Mac utilities, tuned to how I use my Mac.
 </p>
 
 <p align="center">
-  <a href="https://vorssaint.com">Website</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#everything-it-does">Features</a> ·
-  <a href="#private-by-default">Privacy</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="mailto:hello@vorssaint.com">Contact</a> ·
-  <a href="https://discord.gg/M6BwWH4BJp">Discord</a>
+  <a href="#whats-different-from-vorssaint">What's different</a> ·
+  <a href="#build-and-install">Build and install</a> ·
+  <a href="#everything-else-it-does">Features</a> ·
+  <a href="#privacy-and-network">Privacy</a> ·
+  <a href="#license-and-credits">License</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/vorssaint/vorssaint-utils/releases"><img src="https://img.shields.io/github/v/release/vorssaint/vorssaint-utils?label=release&color=4c8dff" alt="Latest release"></a>
-  <a href="https://github.com/vorssaint/vorssaint-utils/releases"><img src="https://img.shields.io/github/downloads/vorssaint/vorssaint-utils/total?color=4c8dff" alt="Downloads"></a>
-  <a href="https://github.com/vorssaint/vorssaint-utils/actions/workflows/ci.yml"><img src="https://github.com/vorssaint/vorssaint-utils/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI status"></a>
-  <a href="#what-you-need"><img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black" alt="macOS 14 and newer, Apple Silicon"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License GPL 3.0 or later"></a>
-</p>
+> **Unofficial fork.** Odadding is not made, endorsed or supported by the Vorssaint project. Please don't report Odadding problems to Vorssaint; open an issue here instead.
 
-<p align="center">
-  <a href="https://buymeacoffee.com/vorssaint">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="217" height="60" alt="Buy Me a Coffee">
-  </a>
-</p>
+## What's different from Vorssaint
 
-<p align="center">
-  For anything private, email
-  <a href="mailto:hello@vorssaint.com"><strong>hello@vorssaint.com</strong></a>.
-</p>
+### New features
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/53716?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-53716" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/53716" alt="vorssaint/vorssaint-utils | Trendshift" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/53716?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-53716" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/53716/weekly?language=Swift" alt="vorssaint/vorssaint-utils | Trendshift weekly ranking" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/53716?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-53716" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/53716/monthly?language=Swift" alt="vorssaint/vorssaint-utils | Trendshift monthly ranking" width="250" height="55"></a>
-</p>
+- **Keyboard haptics.** The Force Touch trackpad taps back as you type. Pick Light, Medium or Strong, and tap on every key, only Return/Delete/Space/Tab/Esc, only shortcuts with ⌘ ⌃ ⌥, or Caps Lock on and off. You feel it while a finger or palm rests on the trackpad.
+- **Scroll direction per device.** Every connected mouse and trackpad is listed, and each can follow macOS or be pinned to Natural or Standard scrolling.
+- **Appearance page.** Theme, Liquid Glass, an accent color for the whole app (presets or any custom color) and a color for the menu bar icon, all on one Settings page.
+- **Windows-style switcher.** Optional Alt-Tab look with the app icon and window title above each thumbnail, plus an optional peek that dims the screen and shows the highlighted window in place.
 
-<p align="center">
-  <img src="docs/assets/readme/panel-mixer.png" width="196" alt="Volume mixer with per app sliders, one app boosted past 100 percent">
-  <img src="docs/assets/readme/panel-system.png" width="196" alt="System tab with temperatures, usage graphs and memory pressure">
-  <img src="docs/assets/readme/panel-controls.png" width="196" alt="Window controls with the app switcher and Dock features">
-  <img src="docs/assets/readme/panel-utilities.png" width="196" alt="Utilities with cleaner, Homebrew, media tools and clipboard">
-</p>
+### Changed
 
-Per app volume, a real system monitor, a better app switcher, window snapping, Dock previews, clipboard history, text snippets, a file shelf, an uninstaller. The utilities Mac users usually buy one by one, together behind a single menu bar icon, with no account, no telemetry and no subscription.
+- **New look.** Donut app icon and a hand-drawn odading menu bar icon.
+- **Cleaner menu bar panel.** No brand mark at the top, and Keep Awake options and icon picking moved to Settings.
+- **One-row sound controls.** Volume slider and device picker share one row for Output and Microphone.
+- **Faster Quit on close.** An app quits about half a second after ⌘W or the red button, instead of over a second and a half.
+- **Trimmed Settings.** No About, What's New or Support pages, and no feature bundles on the Features page.
+- **Updates.** The in-app update check looks at this repository's releases, never at Vorssaint's.
 
-## Install only what you use
+Names, bundle ID and code identifiers inside the source still say Vorssaint; only what you see in the app says Odadding.
 
-Choose individual features or start with a preset. Uninstalled features stop loading and disappear from the interface; reinstalling restores their settings. Setup asks only for the permissions your choices need.
+## Build and install
 
-<p align="center">
-  <img src="docs/assets/readme/features-hub.png" width="720" alt="The Features hub in Settings, installing and uninstalling whole features">
-</p>
+You need an Apple Silicon Mac on macOS 14 Sonoma or newer, with the Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not required.
 
-Reorder or hide panel sections, choose a compact layout, and export settings to another Mac or [keep them in your dotfiles](docs/TROUBLESHOOTING.md#keeping-settings-in-your-dotfiles). The app supports more than a dozen languages.
+```sh
+git clone https://github.com/galihpd/odadding.git
+cd odadding
+./build.sh --install
+```
 
-## Everything it does
+This builds a release copy, signs it and installs `/Applications/Odadding.app`. Without an Apple Developer ID, the first build creates a free local signing identity (`Vorssaint Utils Signing`, in its own keychain), so macOS keeps your Accessibility and Screen Recording permissions across rebuilds.
+
+Other useful commands:
+
+```sh
+./build.sh --test           # run the test suite
+./build.sh --dev --install  # separate Developer variant that lives next to the main app
+./Tools/uninstall.sh        # remove the app with its settings and permissions
+```
+
+After installing, pick features in **Settings › Features**. Each one asks only for the permissions it needs; see [the permissions guide](docs/PERMISSIONS.md).
+
+## Everything else it does
+
+Everything below comes from Vorssaint and works the same in Odadding.
 
 ### Sound
 
@@ -94,14 +90,6 @@ Reorder or hide panel sections, choose a compact layout, and export settings to 
 - **Fixed Space order.** Keep Spaces in the order you set instead of rearranging them by recent use. Turning it off restores your previous setting.
 - **Quit on close.** Quit selected apps when their last window closes.
 - **Quit and close protection.** Prevent accidental ⌘Q or ⌘W with a hold, double press or extra modifier, per app.
-
-<p align="center">
-  <img src="docs/assets/readme/quit-protection-hold.png" width="300" alt="The hold-to-confirm prompt showing progress below the Command-Q quit shortcut hint">
-</p>
-
-<p align="center">
-  <img src="docs/assets/readme/window-switcher.gif" width="540" alt="The window switcher showing live thumbnails of open windows">
-</p>
 
 ### Keyboard and mouse
 
@@ -167,89 +155,27 @@ Reorder or hide panel sections, choose a compact layout, and export settings to 
 - **Keep awake.** Keep your Mac working on a timer, with the lid closed, or while selected apps, power or external displays are present.
 - **Displays.** Control individual displays and brightness, with hardware control where supported, half or quarter steps for the brightness keys, optional extra dimming below a monitor's minimum, software dimming as a fallback, and the volume and mute of a monitor's built-in speakers.
 - **Extra brightness.** Use a MacBook Pro XDR display's HDR headroom to go beyond its normal maximum brightness.
-- **Bluetooth on sleep.** Disconnect Bluetooth during sleep and restore it on wake only if Vorssaint turned it off.
+- **Bluetooth on sleep.** Disconnect Bluetooth during sleep and restore it on wake only if Odadding turned it off.
 
-## Install
+## Privacy and network
 
-With [Homebrew](https://brew.sh):
+Like Vorssaint, Odadding has no account, analytics or tracking. The network is touched only by things you start or can see: update checks (against this repository), the speed test, Homebrew actions and optional lyric lookup.
 
-```sh
-brew install --cask vorssaint
-```
+Two features still talk to servers run by the Vorssaint project, because the fork has no servers of its own:
 
-Or grab the disk image from the [releases page](https://github.com/vorssaint/vorssaint-utils/releases) and drag Vorssaint into Applications.
+- **Share links** for screenshots and recordings upload to Vorssaint's temporary sharing service.
+- **Send feedback** goes to Vorssaint's feedback endpoint.
 
-Builds are signed with an Apple Developer ID and notarized, so macOS opens them without a fuss and your permissions survive updates.
-
-## Uninstall
-
-With Homebrew:
-
-```sh
-brew uninstall --cask vorssaint
-```
-
-To remove Vorssaint completely, including its settings and permissions:
-
-```sh
-./Tools/uninstall.sh
-```
-
-## Private by default
-
-Vorssaint is local-first, with no account, analytics or tracking. The network is touched only by things you can see: update checks, the speed test, Homebrew actions, optional online lyric lookup, temporary screenshot or recording links and feedback you explicitly send. The full story is in the [privacy notes](docs/PRIVACY.md).
-
-Permissions get the same treatment. Every one is optional, the app explains each in plain words, shows which features actually use it, and even tells you when a permission you granted is no longer needed by anything, with a shortcut to revoke it.
-
-<p align="center">
-  <img src="docs/assets/readme/permissions.png" width="720" alt="The Permissions page showing what each permission does, which features use it, and an unused permission warning">
-</p>
-
-See the [permissions guide](docs/PERMISSIONS.md) for which features need access and what remains available without it.
-
-## What you need
-
-- A Mac with Apple Silicon
-- macOS 14 Sonoma or newer
-
-### Build it yourself
-
-```sh
-git clone https://github.com/vorssaint/vorssaint-utils.git
-cd vorssaint-utils
-./build.sh --dev            # build the separate Developer variant
-./build.sh --dev --install  # install and launch it
-```
-
-Xcode Command Line Tools are the only requirement. The [contributing guide](CONTRIBUTING.md) covers the layout and conventions. Official builds come only from the maintainer: the GPL covers the source, while the Vorssaint name, icon and look are covered by [TRADEMARKS.md](TRADEMARKS.md), so forks need their own identity.
+Avoid those two if you don't want anything to reach Vorssaint. More detail in the upstream [privacy notes](docs/PRIVACY.md).
 
 ## When something misbehaves
 
-See [troubleshooting](docs/TROUBLESHOOTING.md) for launch problems, permissions and missing previews, or [support](SUPPORT.md) for help.
+[Troubleshooting](docs/TROUBLESHOOTING.md) covers launch problems, permissions and missing previews. Thumbnails in the switcher need **Screen & System Audio Recording**; most mouse and keyboard features need **Accessibility**.
 
-## Documentation
+## License and credits
 
-- [Privacy](docs/PRIVACY.md), what does and does not leave your Mac
-- [Permissions](docs/PERMISSIONS.md), every macOS permission in plain words
-- [Troubleshooting](docs/TROUBLESHOOTING.md), the common fixes
-- [Contributing](CONTRIBUTING.md), build, layout and conventions
-- [Support](SUPPORT.md), where to get help
-- [Security](SECURITY.md), how to report a vulnerability
+Odadding is free software under the [GPL 3.0 or later](LICENSE), the same license as Vorssaint. The original code is copyright 2026 Vorssaint, and the copyright notices in the source are kept as the license requires.
 
-## Community
+The Vorssaint name, logo and look belong to their owner ([TRADEMARKS.md](TRADEMARKS.md)), which is why this fork uses its own name and icons.
 
-Vorssaint went from first commit to the front of GitHub trending in three days, top of the Swift charts, and issues and pull requests have shaped every release since. Bug reports, feature ideas and translations are all welcome, starting from the [contributing guide](CONTRIBUTING.md).
-
-Vorssaint is free and open source. If the app has been useful to you and you’d like to support my work, you can [buy me a coffee](https://buymeacoffee.com/vorssaint). Contributions are entirely optional. Everyone gets the same features and updates, and contributing doesn’t come with perks or priority support.
-
-## Acknowledgements
-
-- App icon designed by [@divisionseven](https://github.com/divisionseven)
-
-## License
-
-[GPL 3.0 or later](LICENSE), copyright 2026 Vorssaint. The license covers the source code; the Vorssaint name, logo and look are covered separately in [TRADEMARKS.md](TRADEMARKS.md).
-
-<p align="center">
-  <sub>Made by <a href="https://x.com/vorssaint">@vorssaint</a></sub>
-</p>
+Thanks to [Vorssaint](https://github.com/vorssaint/vorssaint-utils) and its contributors for the app this is built on.
