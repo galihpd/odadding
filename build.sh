@@ -266,6 +266,7 @@ if (( TEST )); then
         Sources/Vorssaint/Core/Defaults.swift
         Sources/Vorssaint/Core/AppTheme.swift
         Sources/Vorssaint/Core/ThemeStrings.swift
+        Sources/Vorssaint/Core/KeyboardHapticsStrings.swift
         Sources/Vorssaint/Core/NotchStrings.swift
         Sources/Vorssaint/Core/NotchTourStrings.swift
         Sources/Vorssaint/Core/NotchEditorStrings.swift
@@ -543,6 +544,7 @@ if (( TEST )); then
         Sources/Vorssaint/Services/QuickTools/ScreenshotSharingSupport.swift
         Sources/Vorssaint/Services/QuickTools/WindowActivationPolicy.swift
         Sources/Vorssaint/Services/KeyboardDebounce/KeyboardDebounceSupport.swift
+        Sources/Vorssaint/Services/KeyboardHaptics/KeyboardHapticsSupport.swift
         Sources/Vorssaint/Services/SuperKey/SuperKeySupport.swift
         Sources/Vorssaint/Services/SuperKey/SuperKeyMappingGuard.swift
         Sources/Vorssaint/Core/SuperKeyStrings.swift

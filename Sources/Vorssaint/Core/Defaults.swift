@@ -335,6 +335,9 @@ enum DefaultsKey {
     static let keyboardDebounceEnabled = "keyboardDebounceEnabled"
     static let keyboardDebounceWindowMs = "keyboardDebounceWindowMs"
     static let keyboardDebounceKeyWindows = "keyboardDebounceKeyWindows" // comma-separated keyCode:ms
+    static let keyboardHapticsEnabled = "keyboardHapticsEnabled"
+    static let keyboardHapticsStrength = "keyboardHapticsStrength" // KeyboardHapticsStrength.rawValue
+    static let keyboardHapticsMode = "keyboardHapticsMode" // KeyboardHapticsMode.rawValue
     static let panelUtilityCleaning = "panelUtilityCleaning"
     static let cleaningModeKeepScreenVisible = "cleaningModeKeepScreenVisible"
     static let panelUtilityURLCleaner = "panelUtilityURLCleaner"
@@ -1640,6 +1643,9 @@ enum Defaults {
         DefaultsKey.keyboardDebounceEnabled: false,
         DefaultsKey.keyboardDebounceWindowMs: defaultKeyboardDebounceWindowMs,
         DefaultsKey.keyboardDebounceKeyWindows: "",
+        DefaultsKey.keyboardHapticsEnabled: false,
+        DefaultsKey.keyboardHapticsStrength: KeyboardHapticsStrength.fallback.rawValue,
+        DefaultsKey.keyboardHapticsMode: KeyboardHapticsMode.fallback.rawValue,
         DefaultsKey.panelUtilityCleaning: true,
         DefaultsKey.cleaningModeKeepScreenVisible: false,
         DefaultsKey.panelUtilityURLCleaner: true,

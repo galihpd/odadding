@@ -34,6 +34,27 @@ enum PointerInputFeatureTests {
             return Unmanaged<CFData>.fromOpaque(pointer).takeUnretainedValue() as Data
         }
 
+        // MARK: Keyboard haptics
+
+        func hapticTap(_ mode: KeyboardHapticsMode, _ kind: KeyboardHapticsSupport.Kind = .keyDown,
+                       key: UInt16 = 0, repeating: Bool = false, chord: Bool = false) -> Bool {
+            KeyboardHapticsSupport.shouldTap(mode: mode, kind: kind, keyCode: key,
+                                             isRepeat: repeating, commandControlOrOption: chord)
+        }
+        suite.expect(hapticTap(.allKeys, key: 0) && !hapticTap(.allKeys, key: 0, repeating: true),
+               "every key taps once and a held key never repeats the tap")
+        suite.expect(hapticTap(.specialKeys, key: 36) && hapticTap(.specialKeys, key: 49)
+                && !hapticTap(.specialKeys, key: 0),
+               "special-key mode taps on Return and Space but not on letters")
+        suite.expect(hapticTap(.shortcuts, key: 8, chord: true) && !hapticTap(.shortcuts, key: 8),
+               "shortcut mode taps only with Command, Control or Option held")
+        suite.expect(hapticTap(.capsLock, .flagsChanged, key: 57) && !hapticTap(.capsLock, key: 0)
+                && !hapticTap(.allKeys, .flagsChanged, key: 57),
+               "Caps Lock mode answers only the Caps Lock toggle, and other modes ignore modifier changes")
+        suite.expect(KeyboardHapticsStrength.sanitized("loud") == .medium
+                && KeyboardHapticsMode.sanitized(nil) == .allKeys,
+               "unknown stored haptics choices fall back to medium strength on every key")
+
         // MARK: Keyboard debounce
 
         var debounceState = KeyboardDebounceState()
