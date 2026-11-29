@@ -395,6 +395,7 @@ final class StatusItemController {
         let stateKey = [String(hidden), String(mainItemHidden), String(updateAvailable),
                         String(keepAwakeActive), KeepAwakeIconTint.current.rawValue,
                         KeepAwakeActiveIcon.current.rawValue, BlackHoleGlyph.chosenSymbolName,
+                        AppThemeColor.menuBarIconRaw,
                         String(micBadgeActive)].joined(separator: "|")
         guard stateKey != lastIconStateKey else { return }
         lastIconStateKey = stateKey
@@ -940,7 +941,15 @@ enum BlackHoleGlyph {
 
     static func image(active: Bool) -> NSImage? {
         let tint = KeepAwakeIconTint.current
-        guard active else { return mark() ?? fallback(active: false) }
+        guard active else {
+            guard let glyph = mark() else { return fallback(active: false) }
+            // A color picked in Appearance replaces the template glyph that
+            // follows the menu bar's own light or dark look.
+            if let color = AppThemeColor.menuBarIconColor {
+                return tintedImage(glyph, color: color) ?? glyph
+            }
+            return glyph
+        }
         return activeImage(style: .current, tint: tint)
     }
 

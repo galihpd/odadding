@@ -132,7 +132,7 @@ enum SettingsDirectory {
         // Monitor keeps its tool rows, such as Fan Control, beside it.
         let core = essentials.items.filter { item in
             switch item.id {
-            case .page(.general), .page(.features),
+            case .page(.general), .page(.appearance), .page(.features),
                  .setting(.panelConfiguration): return true
             default: return item.destination.page == .monitor
             }
@@ -160,7 +160,7 @@ enum SettingsDirectory {
             })
         let featured = [
             SettingsSidebarSection(id: 0, title: categories.essentials,
-                                   items: Array(core.prefix(3)) + island + Array(core.dropFirst(3))),
+                                   items: Array(core.prefix(4)) + island + Array(core.dropFirst(4))),
             SettingsSidebarSection(id: 4, title: categories.utilities, items: byGroup.utilities),
             SettingsSidebarSection(id: 6, title: hub.groupSound, items: sound + byGroup.sound),
             SettingsSidebarSection(id: 7, title: hub.groupEnergyDisplay, items: energy),
@@ -315,9 +315,7 @@ enum SettingsDirectory {
             (categories.essentials, [
                 SettingsDirectoryItem(page: .general, title: s.tabGeneral, icon: "gearshape",
                                        keywords: [s.launchAtLogin, s.languageLabel,
-                                                  FeatureStrings.appearance(language).label,
-                                                  FeatureStrings.appearance(language).dark,
-                                                  FeatureStrings.feedback(language).sectionTitle] + liquidGlass,
+                                                  FeatureStrings.feedback(language).sectionTitle],
                                        // The first title of each feature places its sidebar row,
                                        // so these follow the sidebar's order.
                                        featureKeywords: [
@@ -327,6 +325,15 @@ enum SettingsDirectory {
                                         (.audioPriority, [s.audioPrioritySection]),
                                         (.keepAwake, [s.globalHotkeySection, s.hotkeyToggle]),
                                        ]),
+                SettingsDirectoryItem(page: .appearance, title: FeatureStrings.appearance(language).label,
+                                       icon: "paintbrush",
+                                       keywords: [FeatureStrings.appearance(language).dark,
+                                                  s.keepAwakeActiveIconLabel,
+                                                  s.keepAwakeActiveIconCoffee,
+                                                  s.keepAwakeActiveIconEye,
+                                                  FeatureStrings.theme(language).colorsTitle,
+                                                  FeatureStrings.theme(language).accentTitle,
+                                                  FeatureStrings.theme(language).menuBarIconTitle] + liquidGlass),
                 // Searching any feature name lands here even when the feature
                 // is hidden, so the hub is always the way back.
                 SettingsDirectoryItem(page: .features, title: FeatureStrings.hub(language).pageTitle,
@@ -338,9 +345,6 @@ enum SettingsDirectory {
                                        featureKeywords: [
                                         (.keepAwake, [s.keepAwakeTitle, s.clamshellTitle,
                                                       s.defaultDurationLabel, s.showCountdown,
-                                                      s.keepAwakeActiveIconLabel,
-                                                      s.keepAwakeActiveIconCoffee,
-                                                      s.keepAwakeActiveIconEye,
                                                       FeatureStrings.keepAwakeAutomation(language)
                                                         .externalDisplayToggle,
                                                       FeatureStrings.keepAwakeAutomation(language)
@@ -624,11 +628,6 @@ enum SettingsDirectory {
             (categories.app, [
                 SettingsDirectoryItem(page: .shortcuts, title: s.shortcutsPageTitle, icon: "command"),
                 SettingsDirectoryItem(page: .advanced, title: s.tabAdvanced, icon: "wrench.and.screwdriver"),
-                SettingsDirectoryItem(page: .about, title: s.tabAbout, icon: "info.circle",
-                                      keywords: [s.reviewIntro, s.reviewHighlights]),
-                SettingsDirectoryItem(page: .releaseNotes, title: s.tabReleaseNotes, icon: "sparkles"),
-                SettingsDirectoryItem(page: .support, title: s.tabSupport, icon: "heart.fill",
-                                      keywords: [s.donateButton, s.supportIntroStarButton]),
             ]),
         ]
     }

@@ -4,10 +4,9 @@
 import SwiftUI
 import ServiceManagement
 
-/// App-wide startup and appearance settings.
+/// App-wide startup settings.
 struct GeneralSettings: View {
     @ObservedObject private var l10n = L10n.shared
-    @ObservedObject private var appearance = AppAppearanceController.shared
     @ObservedObject private var hotkeys = HotkeyManager.shared
     // Seeded from the stored choice so the switch does not flash off while
     // the status read is still on its way.
@@ -19,7 +18,6 @@ struct GeneralSettings: View {
     @AppStorage(DefaultsKey.hotkeyEnabled) private var hotkeyEnabled = true
 
     private var text: GeneralSettingsStrings { FeatureStrings.generalSettings(l10n.language) }
-    private var appearanceStrings: AppearanceStrings { FeatureStrings.appearance(l10n.language) }
     private var feedbackStrings: FeedbackStrings { FeatureStrings.feedback(l10n.language) }
 
     var body: some View {
@@ -27,7 +25,6 @@ struct GeneralSettings: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(l10n.s.tabGeneral).font(.title2.bold())
                 basicsCard
-                appearanceCard
                 if AppFeature.keepAwake.isAvailable {
                     shortcutCard
                 }
@@ -85,40 +82,6 @@ struct GeneralSettings: View {
                 .pickerStyle(.menu)
                 .labelsHidden()
             }
-        }
-    }
-
-    private var appearanceCard: some View {
-        SettingsCard(title: appearanceStrings.label) {
-            HStack(spacing: 10) {
-                ForEach(AppAppearance.allCases) { option in
-                    AppearanceChoice(option: option,
-                                     title: option.title(appearanceStrings),
-                                     selected: appearance.appearance == option) {
-                        appearance.appearance = option
-                    }
-                }
-            }
-            Text(text.appearanceCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-#if compiler(>=6.2)
-            if #available(macOS 26.0, *) {
-                Divider()
-                SettingsRow(symbol: "sparkles", title: appearanceStrings.liquidGlass,
-                            caption: text.liquidGlassCaption) { EmptyView() }
-                VStack(alignment: .leading, spacing: 8) {
-                    Toggle(text.liquidGlassOtherWindows, isOn: $appearance.liquidGlassEnabled)
-                        .accessibilityLabel("\(appearanceStrings.liquidGlass), \(text.liquidGlassOtherWindows)")
-                    Toggle(FeatureStrings.notch(l10n.language).title,
-                           isOn: $appearance.notchLiquidGlassEnabled)
-                        .accessibilityLabel("\(appearanceStrings.liquidGlass), \(FeatureStrings.notch(l10n.language).title)")
-                }
-                .toggleStyle(TrailingSwitchToggleStyle())
-                .padding(.leading, settingsRowTextInset)
-            }
-#endif
         }
     }
 
@@ -190,8 +153,173 @@ struct GeneralSettings: View {
 
 }
 
+/// Theme, accent and menu bar colors, Liquid Glass and the Keep Awake menu
+/// bar icon, on a page of their own.
+struct AppearanceSettings: View {
+    @ObservedObject private var l10n = L10n.shared
+    @ObservedObject private var appearance = AppAppearanceController.shared
+    @AppStorage(DefaultsKey.keepAwakeIconTint) private var keepAwakeIconTint = KeepAwakeIconTint.orange.rawValue
+    @AppStorage(DefaultsKey.keepAwakeActiveIcon) private var keepAwakeActiveIcon = KeepAwakeActiveIcon.vorssaint.rawValue
+    @AppStorage(DefaultsKey.appAccentColor) private var accentRaw = ""
+    @AppStorage(DefaultsKey.menuBarIconColor) private var menuBarIconRaw = ""
+
+    private var text: GeneralSettingsStrings { FeatureStrings.generalSettings(l10n.language) }
+    private var appearanceStrings: AppearanceStrings { FeatureStrings.appearance(l10n.language) }
+    private var themeStrings: ThemeStrings { FeatureStrings.theme(l10n.language) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(appearanceStrings.label).font(.title2.bold())
+                themeCard
+                SettingsCard(title: themeStrings.colorsTitle) {
+                    ThemeColorRow(title: themeStrings.accentTitle,
+                                  caption: themeStrings.accentCaption,
+                                  defaultLabel: themeStrings.accentDefault,
+                                  customLabel: themeStrings.customColor,
+                                  raw: $accentRaw)
+                    Divider()
+                    ThemeColorRow(title: themeStrings.menuBarIconTitle,
+                                  caption: themeStrings.menuBarIconCaption,
+                                  defaultLabel: themeStrings.menuBarIconDefault,
+                                  customLabel: themeStrings.customColor,
+                                  raw: $menuBarIconRaw)
+                }
+                if AppFeature.keepAwake.isAvailable {
+                    SettingsCard {
+                        KeepAwakeIconPicker(iconValue: $keepAwakeActiveIcon, tintValue: $keepAwakeIconTint)
+                    }
+                }
+            }
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
+            .padding(22)
+        }
+        .onAppear {
+            keepAwakeIconTint = Defaults.sanitizedKeepAwakeIconTint(keepAwakeIconTint).rawValue
+            keepAwakeActiveIcon = Defaults.sanitizedKeepAwakeActiveIcon(keepAwakeActiveIcon).rawValue
+        }
+    }
+
+    private var themeCard: some View {
+        SettingsCard {
+            HStack(spacing: 10) {
+                ForEach(AppAppearance.allCases) { option in
+                    AppearanceChoice(option: option,
+                                     title: option.title(appearanceStrings),
+                                     selected: appearance.appearance == option) {
+                        appearance.appearance = option
+                    }
+                }
+            }
+            Text(text.appearanceCaption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+#if compiler(>=6.2)
+            if #available(macOS 26.0, *) {
+                Divider()
+                SettingsRow(symbol: "sparkles", title: appearanceStrings.liquidGlass,
+                            caption: text.liquidGlassCaption) { EmptyView() }
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(text.liquidGlassOtherWindows, isOn: $appearance.liquidGlassEnabled)
+                        .accessibilityLabel("\(appearanceStrings.liquidGlass), \(text.liquidGlassOtherWindows)")
+                    Toggle(FeatureStrings.notch(l10n.language).title,
+                           isOn: $appearance.notchLiquidGlassEnabled)
+                        .accessibilityLabel("\(appearanceStrings.liquidGlass), \(FeatureStrings.notch(l10n.language).title)")
+                }
+                .toggleStyle(TrailingSwitchToggleStyle())
+                .padding(.leading, settingsRowTextInset)
+            }
+#endif
+        }
+    }
+}
+
 /// Three little desktops with a window on each: the same picture System
 /// Settings uses, so the choice needs no reading.
+/// A row of color swatches: the default (system), the presets, and a custom
+/// color well. Writes "" for the default, a preset id, or "#RRGGBB".
+private struct ThemeColorRow: View {
+    let title: String
+    let caption: String
+    let defaultLabel: String
+    let customLabel: String
+    @Binding var raw: String
+
+    private var customColor: Binding<Color> {
+        Binding(
+            get: { Color(nsColor: AppThemeColor.resolve(raw) ?? .appAccent) },
+            set: { raw = AppThemeColor.hex(NSColor($0)) })
+    }
+
+    private var selectionLabel: String {
+        if raw.isEmpty { return defaultLabel }
+        if let preset = AppThemeColor.presets.first(where: { $0.id == raw }) { return preset.title }
+        return raw
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                Spacer()
+                Text(selectionLabel)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            HStack(spacing: 8) {
+                swatch(id: "", fill: nil, help: defaultLabel)
+                ForEach(AppThemeColor.presets) { preset in
+                    swatch(id: preset.id, fill: Color(nsColor: preset.color), help: preset.title)
+                }
+                Divider().frame(height: 20)
+                ColorPicker(customLabel, selection: customColor, supportsOpacity: false)
+                    .labelsHidden()
+                    .help(customLabel)
+                    .padding(3)
+                    .overlay {
+                        Capsule()
+                            .strokeBorder(AppThemeColor.isCustom(raw) ? Color.primary.opacity(0.7) : .clear,
+                                          lineWidth: 2)
+                            .allowsHitTesting(false)
+                    }
+                Spacer(minLength: 0)
+            }
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func swatch(id: String, fill: Color?, help: String) -> some View {
+        let selected = raw == id
+        return Button {
+            raw = id
+        } label: {
+            ZStack {
+                if let fill {
+                    Circle().fill(fill)
+                } else {
+                    // The default: half light, half dark, like "follow the system".
+                    Circle().fill(LinearGradient(colors: [.white, .black],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                    Circle().strokeBorder(Color.primary.opacity(0.25), lineWidth: 0.8)
+                }
+            }
+            .frame(width: 20, height: 20)
+            .padding(3)
+            .overlay(Circle().strokeBorder(selected ? Color.primary.opacity(0.7) : .clear, lineWidth: 2))
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
 private struct AppearanceChoice: View {
     let option: AppAppearance
     let title: String
@@ -206,16 +334,16 @@ private struct AppearanceChoice: View {
                     .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.12),
+                            .strokeBorder(selected ? Color.appAccent : Color.primary.opacity(0.12),
                                           lineWidth: selected ? 2 : 1)
                     }
                 Text(title)
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(selected ? Color.accentColor : .primary)
+                    .foregroundStyle(selected ? Color.appAccent : .primary)
             }
             .frame(maxWidth: .infinity)
             .padding(8)
-            .background(selected ? Color.accentColor.opacity(0.08) : Color.clear,
+            .background(selected ? Color.appAccent.opacity(0.08) : Color.clear,
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }

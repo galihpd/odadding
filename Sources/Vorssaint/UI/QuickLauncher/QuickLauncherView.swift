@@ -152,7 +152,7 @@ struct QuickLauncherView: View {
                         } label: {
                             Image(systemName: launcher.isEditing ? "checkmark.circle.fill" : "slider.horizontal.3")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(launcher.isEditing ? Color.accentColor : Color.secondary)
+                                .foregroundStyle(launcher.isEditing ? Color.appAccent : Color.secondary)
                                 .frame(width: 26, height: 26)
                         }
                         .buttonStyle(.plain)
@@ -286,7 +286,7 @@ struct QuickLauncherView: View {
                         if hasQuickOptions(item) {
                             Image(systemName: "gearshape.circle.fill")
                                 .font(.system(size: 14))
-                                .foregroundStyle(.white, optionsItem == item ? Color.accentColor : Color.secondary)
+                                .foregroundStyle(.white, optionsItem == item ? Color.appAccent : Color.secondary)
                                 .frame(width: notchSize == nil ? 46 : 32, height: notchSize == nil ? 46 : 32, alignment: .topLeading)
                                 .offset(x: -7, y: -7)
                                 .help(l10n.s.menuSettings)
@@ -305,7 +305,7 @@ struct QuickLauncherView: View {
                         if notchSize == nil, let index, index < 9 {
                             Image(systemName: "\(index + 1).circle.fill")
                                 .font(.system(size: 13))
-                                .foregroundStyle(.white, isSelected ? Color.accentColor : Color.secondary.opacity(0.8))
+                                .foregroundStyle(.white, isSelected ? Color.appAccent : Color.secondary.opacity(0.8))
                                 .frame(width: notchSize == nil ? 46 : 22, height: notchSize == nil ? 46 : 22, alignment: .topLeading)
                                 .offset(x: -6, y: -6)
                                 .allowsHitTesting(false)
@@ -325,14 +325,14 @@ struct QuickLauncherView: View {
             .padding(.vertical, notchSize == nil ? 9 : 4)
             .background(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(notchSize != nil ? .clear : isSelected ? Color.accentColor.opacity(0.14)
+                    .fill(notchSize != nil ? .clear : isSelected ? Color.appAccent.opacity(0.14)
                           : isHovered ? Color.primary.opacity(0.07)
                           : Color.primary.opacity(0.035))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .strokeBorder(notchSize != nil ? .clear
-                                  : isSelected ? Color.accentColor.opacity(0.55) : Color.clear,
+                                  : isSelected ? Color.appAccent.opacity(0.55) : Color.clear,
                                   lineWidth: 1.2)
             )
             .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
@@ -367,7 +367,7 @@ struct QuickLauncherView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(
-                                Capsule(style: .continuous).fill(notchSize != nil ? .black : Color.accentColor.opacity(0.13))
+                                Capsule(style: .continuous).fill(notchSize != nil ? .black : Color.appAccent.opacity(0.13))
                             )
                     }
                     .buttonStyle(.plain)
@@ -553,13 +553,13 @@ struct QuickLauncherView: View {
 
     private func iconColor(_ item: QuickLauncherItem) -> Color {
         if item == .micMute, micMute.isMuted { return .red }
-        if isActive(item) { return .accentColor }
+        if isActive(item) { return .appAccent }
         return .primary.opacity(0.85)
     }
 
     private func iconBackground(_ item: QuickLauncherItem, isSelected: Bool, isHovered: Bool) -> Color {
         if notchSize != nil { return .white.opacity(isSelected || isHovered ? 0.14 : 0.065) }
-        if isActive(item) { return Color.accentColor.opacity(0.18) }
+        if isActive(item) { return Color.appAccent.opacity(0.18) }
         if isSelected || isHovered { return Color.primary.opacity(0.1) }
         return Color.primary.opacity(0.07)
     }

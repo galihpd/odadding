@@ -58,6 +58,8 @@ struct SettingsView: View {
     @ObservedObject private var features = FeatureRuntime.shared
     @AppStorage(DefaultsKey.superKeySource) private var superKeySourceRaw =
         SuperKeySource.capsLock.rawValue
+    // Read so a new accent pick redraws the sidebar icons right away.
+    @AppStorage(DefaultsKey.appAccentColor) private var accentRaw = ""
     @State private var searchQuery = ""
     @State private var searchState: SettingsSearchState?
     @State private var activeSearchIndex: Int?
@@ -135,6 +137,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        let _ = accentRaw
         let searchResults: SearchResultsSnapshot = {
             guard hasSearchQuery else { return SearchResultsSnapshot(query: searchQuery, groups: []) }
             return SearchResultsSnapshot(
@@ -357,7 +360,7 @@ struct SettingsView: View {
                         HStack(spacing: 9) {
                             Image(systemName: item.icon)
                                 .foregroundStyle(selectedID == item.id
-                                    ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
+                                    ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.appAccent))
                                 .frame(width: 18)
                             Text(item.title)
                         }
@@ -585,6 +588,7 @@ struct SettingsView: View {
             } else {
                 GeneralSettings()
             }
+        case .appearance: AppearanceSettings()
         case .features: FeatureHubSettings()
         case .textSnippets: TextSnippetsSettings()
         case .notch: NotchSettings()
@@ -692,7 +696,7 @@ struct UpdatesView: View {
         case .upToDate:
             label(l10n.s.updateUpToDate, system: "checkmark.circle.fill", tint: .green)
         case let .available(version):
-            label("\(l10n.s.updateAvailablePrefix) \(version)", system: "arrow.down.circle.fill", tint: .accentColor)
+            label("\(l10n.s.updateAvailablePrefix) \(version)", system: "arrow.down.circle.fill", tint: .appAccent)
         case let .downloading(progress):
             if let progress {
                 label("\(l10n.s.updateDownloading) \(Int(progress * 100))%",
@@ -843,7 +847,7 @@ struct ReleaseNotesSettings: View {
         HStack(alignment: .top, spacing: 9) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.appAccent)
                 .frame(width: 18, alignment: .center)
             Text(l10n.s.obWhatsNewFallback)
                 .font(.system(size: 12.5))
@@ -878,7 +882,7 @@ struct ReleaseNotesSettings: View {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: iconName(for: sectionTitle))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.appAccent)
                     .frame(width: 18, alignment: .center)
                 Text(text)
                     .font(.system(size: 12.5))
@@ -1263,10 +1267,10 @@ private extension View {
             .contentShape(Rectangle())
             .padding(.vertical, 4)
             .padding(.horizontal, 6)
-            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+            .foregroundStyle(isSelected ? Color.appAccent : Color.primary)
             .background {
                 RoundedRectangle(cornerRadius: 6)
-                    .fill(isSelected ? Color.accentColor.opacity(0.18) : .clear)
+                    .fill(isSelected ? Color.appAccent.opacity(0.18) : .clear)
             }
     }
 }

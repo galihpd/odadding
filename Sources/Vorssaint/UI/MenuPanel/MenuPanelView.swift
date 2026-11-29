@@ -287,7 +287,8 @@ struct MenuPanelView: View {
         let bannerHeight = updates.state.showsMenuPanelBanner
             ? (max(updateBannerHeight, 48) + 12)
             : 0
-        return 180 + bannerHeight
+        // 48 of the 180 was the header row (28 + 8 padding + 12 stack spacing).
+        return (AppInfo.isBeta ? 180 : 132) + bannerHeight
     }
 
     private var estimatedNavigableContentHeight: CGFloat {
@@ -384,7 +385,7 @@ struct MenuPanelView: View {
                 }
                 .buttonStyle(.plain)
                 .focused($focusedSection, equals: id)
-                .foregroundStyle(isActive ? (notchSize != nil ? Color.white : Color.accentColor) : Color.secondary.opacity(0.86))
+                .foregroundStyle(isActive ? (notchSize != nil ? Color.white : Color.appAccent) : Color.secondary.opacity(0.86))
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(isActive ? navigationActiveFill : Color.clear)
@@ -409,7 +410,7 @@ struct MenuPanelView: View {
 
     private var navigationActiveFill: Color {
         if notchSize != nil { return .black }
-        return colorScheme == .light ? Color.accentColor.opacity(0.13) : Color.accentColor.opacity(0.20)
+        return colorScheme == .light ? Color.appAccent.opacity(0.13) : Color.appAccent.opacity(0.20)
     }
 
     private func metricNavigationHeader(_ kind: MetricDetailKind) -> some View {
@@ -451,8 +452,12 @@ struct MenuPanelView: View {
         CleaningModeManager.shared.activate()
     }
 
+    // The brand mark is gone; the header row only remains for the beta badge.
+    @ViewBuilder
     private var header: some View {
-        MenuPanelHeader()
+        if AppInfo.isBeta {
+            MenuPanelHeader()
+        }
     }
 
     private var footer: some View {
@@ -510,10 +515,6 @@ private struct MenuPanelHeader: View {
 
     var body: some View {
         ZStack {
-            BrandMark(width: 48, tint: markTint)
-                .frame(height: 28)
-                .accessibilityHidden(true)
-
             if AppInfo.isBeta {
                 HStack {
                     Text(l10n.s.betaBadgeLabel.uppercased())
@@ -543,10 +544,6 @@ private struct MenuPanelHeader: View {
         .frame(height: 28)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
-    }
-
-    private var markTint: Color {
-        colorScheme == .light ? Color(white: 0.03) : .white
     }
 }
 
@@ -1305,7 +1302,7 @@ struct QuickControlsSection: View {
                 Spacer(minLength: 0)
                 Text("\(enabledCount)/\(categoryItems.count)")
                     .font(.system(size: 9.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(enabledCount > 0 ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(enabledCount > 0 ? Color.appAccent : Color.secondary)
                     .monospacedDigit()
             }
             .contentShape(Rectangle())
@@ -2225,7 +2222,7 @@ struct UtilityActionButton: View {
 
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
-        return needsAttention ? .orange : .accentColor
+        return needsAttention ? .orange : .appAccent
     }
 
     private var captionColor: Color {
@@ -2349,7 +2346,7 @@ struct PanelToggleRow: View {
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
         if needsAttention { return .orange }
-        return isOn ? .accentColor : .secondary
+        return isOn ? .appAccent : .secondary
     }
 
     private var captionColor: Color {
@@ -2634,7 +2631,7 @@ struct UpdateBanner: View {
         switch updates.state {
         case let .available(version):
             let isBeta = UpdateServiceSupport.SemanticVersion(raw: version)?.isPrerelease ?? false
-            let tintColor: Color = isBeta ? .orange : .accentColor
+            let tintColor: Color = isBeta ? .orange : .appAccent
 
             Button {
                 appDelegate()?.showUpdatePreview()
@@ -2815,7 +2812,7 @@ struct KeepAwakeCard: View {
                     }
                 }
 
-                optionsDisclosure
+                // The Options disclosure lives only in Settings > Keep awake now.
 
                 Divider()
 
@@ -2856,9 +2853,6 @@ struct KeepAwakeCard: View {
 
             if optionsExpanded {
                 VStack(alignment: .leading, spacing: 8) {
-                    KeepAwakeIconPicker(iconValue: $keepAwakeActiveIcon,
-                                        tintValue: $keepAwakeIconTint,
-                                        compact: true)
                     compactOptionToggle(
                         icon: "display",
                         title: displaySleepStrings.allowDisplaySleep,
@@ -2960,9 +2954,9 @@ struct KeepAwakeCard: View {
     private func automationSystemBadge(_ icon: String) -> some View {
         Image(systemName: icon)
             .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.appAccent)
             .frame(width: 17, height: 17)
-            .background(Circle().fill(Color.accentColor.opacity(0.12)))
+            .background(Circle().fill(Color.appAccent.opacity(0.12)))
     }
 
     private func compactOptionToggle(icon: String,
@@ -3254,7 +3248,7 @@ struct KeepAwakeChipStyle: ButtonStyle {
             .frame(minHeight: 22)
             .frame(maxWidth: .infinity)
             .background(Capsule().fill(isSelected
-                ? Color.accentColor.opacity(configuration.isPressed ? 0.8 : 1)
+                ? Color.appAccent.opacity(configuration.isPressed ? 0.8 : 1)
                 : Color.primary.opacity(configuration.isPressed ? 0.16 : 0.07)))
             .contentShape(Capsule())
     }
