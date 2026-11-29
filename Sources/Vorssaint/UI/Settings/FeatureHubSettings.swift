@@ -89,7 +89,6 @@ struct FeatureHubSettings: View {
                 .background { FeatureHubScrollAnchor() }
                 if tab == .features {
                     dynamicIslandCard
-                    presetsCard
                     ForEach(FeatureGroup.allCases.filter { $0 != .dynamicIsland }, id: \.self) { group in
                         groupCard(group)
                     }
