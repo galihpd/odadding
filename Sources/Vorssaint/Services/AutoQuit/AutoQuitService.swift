@@ -382,8 +382,11 @@ final class AutoQuitService: ObservableObject {
         // moment before the windowed one reappears. Quitting on that flicker
         // would close the app as if the user pressed Cmd-Q. So re-check once the
         // transition has settled, and only quit if the app is still window-less.
+        // A close the user just asked for (Cmd-W or the red button) is not a
+        // full-screen transition, so it only waits out the window's fade.
         if confirm {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            let settle: TimeInterval = hasRecentCloseButtonRequest(pid: pid) ? 0.25 : 1.2
+            DispatchQueue.main.asyncAfter(deadline: .now() + settle) { [weak self] in
                 self?.checkWindows(pid: pid, confirm: false)
             }
             return
