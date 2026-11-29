@@ -118,44 +118,10 @@ struct MixerSection: View {
         }
     }
 
+    /// Volume and device share one row: the icon says what the row is, so
+    /// the "Output" label above it only cost a line.
     private var universalOutputPicker: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Label {
-                    Text(l10n.s.mixerSystemOutputTitle)
-                        .font(.system(size: 11.5, weight: .medium))
-                } icon: {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: 10.5, weight: .semibold))
-                        .frame(width: 16)
-                }
-                .foregroundStyle(.secondary)
-
-                Spacer(minLength: 6)
-
-                Picker(l10n.s.mixerSystemOutputTooltip, selection: universalOutputSelectionBinding) {
-                    if mixer.currentOutputDeviceUID == nil {
-                        Text(l10n.s.mixerOutputUnavailable)
-                            .tag(MixerRoutingSupport.systemDefaultSelectionID)
-                    }
-                    ForEach(universalOutputDevices) { device in
-                        Text(outputDeviceTitle(device))
-                            .tag(device.uid)
-                    }
-                    if let selected = mixer.currentOutputDeviceUID,
-                       !universalOutputDevices.contains(where: { $0.uid == selected }) {
-                        Text(l10n.s.mixerOutputUnavailable)
-                            .tag(selected)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .controlSize(.small)
-                .frame(width: 164)
-                .disabled(universalOutputDevices.isEmpty)
-                .help(l10n.s.mixerSystemOutputTooltip)
-            }
-
             if let volume = mixer.systemOutputVolume {
                 let showsMute = mixer.systemOutputMuted == true || (!mixer.outputIsMonitorSpeakers && volume <= 0.001)
                 HStack(spacing: 8) {
@@ -186,6 +152,26 @@ struct MixerSection: View {
                     } onCommit: {
                         setSystemOutputVolume($0)
                     }
+
+                    outputDeviceMenu
+                        .frame(width: Self.inlineDevicePickerWidth)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    Label {
+                        Text(l10n.s.mixerSystemOutputTitle)
+                            .font(.system(size: 11.5, weight: .medium))
+                    } icon: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .frame(width: 16)
+                    }
+                    .foregroundStyle(.secondary)
+
+                    Spacer(minLength: 6)
+
+                    outputDeviceMenu
+                        .frame(width: 164)
                 }
             }
 
@@ -193,6 +179,31 @@ struct MixerSection: View {
                 inputMessage(l10n.s.mixerSystemOutputNoDevices, systemImage: "speaker.slash")
             }
         }
+    }
+
+    private static let inlineDevicePickerWidth: CGFloat = 116
+
+    private var outputDeviceMenu: some View {
+        Picker(l10n.s.mixerSystemOutputTooltip, selection: universalOutputSelectionBinding) {
+            if mixer.currentOutputDeviceUID == nil {
+                Text(l10n.s.mixerOutputUnavailable)
+                    .tag(MixerRoutingSupport.systemDefaultSelectionID)
+            }
+            ForEach(universalOutputDevices) { device in
+                Text(outputDeviceTitle(device))
+                    .tag(device.uid)
+            }
+            if let selected = mixer.currentOutputDeviceUID,
+               !universalOutputDevices.contains(where: { $0.uid == selected }) {
+                Text(l10n.s.mixerOutputUnavailable)
+                    .tag(selected)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+        .controlSize(.small)
+        .disabled(universalOutputDevices.isEmpty)
+        .help(l10n.s.mixerSystemOutputTooltip)
     }
 
     private var systemSoundOutputPicker: some View {
@@ -289,41 +300,6 @@ struct MixerSection: View {
 
     private var microphonePicker: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Label {
-                    Text(l10n.s.mixerInputTitle)
-                        .font(.system(size: 11.5, weight: .medium))
-                } icon: {
-                    Image(systemName: "mic.fill")
-                        .font(.system(size: 10.5, weight: .semibold))
-                        .frame(width: 16)
-                }
-                .foregroundStyle(.secondary)
-
-                Spacer(minLength: 6)
-
-                Picker(l10n.s.mixerInputTooltip, selection: inputSelectionBinding) {
-                    Text(l10n.s.mixerOutputDefault)
-                        .tag(MixerRoutingSupport.systemDefaultSelectionID)
-                    ForEach(inputManager.inputDevices) { device in
-                        Text(inputDeviceTitle(device))
-                            .tag(device.uid)
-                    }
-                    if !audioPriority.inputPriorityEnabled,
-                       let selected = inputManager.preferredInputDeviceUID,
-                       inputManager.preferredUnavailable {
-                        Text(l10n.s.mixerInputUnavailable)
-                            .tag(selected)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .controlSize(.small)
-                .frame(width: 164)
-                .disabled(inputManager.inputDevices.isEmpty)
-                .help(l10n.s.mixerInputTooltip)
-            }
-
             if let volume = inputManager.inputVolume {
                 let valueLabel = MixerRoutingSupport.inputPercentText(forVolume: volume)
                 HStack(spacing: 8) {
@@ -332,32 +308,54 @@ struct MixerSection: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 16)
 
-                    MixerVolumeSlider(value: inputVolumeBinding,
-                                      normalTint: normalSliderTint,
-                                      boostTint: normalSliderTint,
-                                      isBoosting: false,
-                                      accentRevision: accentRevision,
-                                      glassEnabled: glassEnabled,
-                                      maximum: 1,
-                                      accessibilityLabel: l10n.s.mixerInputTitle,
-                                      valueLabel: valueLabel)
-
-                    EditableVolumePercent(currentPercent: MixerRoutingSupport.displayPercent(forVolume: volume),
-                                          maximumPercent: 100,
-                                          width: 36,
-                                          editorID: "microphone-input",
-                                          editingID: $editingVolumeID,
+                    Group {
+                        MixerVolumeSlider(value: inputVolumeBinding,
+                                          normalTint: normalSliderTint,
+                                          boostTint: normalSliderTint,
+                                          isBoosting: false,
+                                          accentRevision: accentRevision,
+                                          glassEnabled: glassEnabled,
+                                          maximum: 1,
                                           accessibilityLabel: l10n.s.mixerInputTitle,
-                                          valueLabel: valueLabel, inputVolume: volume) {
-                        Text(valueLabel)
-                            .font(.system(size: 10.5, weight: .medium))
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    } onCommit: {
-                        inputManager.setInputVolume($0)
+                                          valueLabel: valueLabel)
+
+                        EditableVolumePercent(currentPercent: MixerRoutingSupport.displayPercent(forVolume: volume),
+                                              maximumPercent: 100,
+                                              width: 36,
+                                              editorID: "microphone-input",
+                                              editingID: $editingVolumeID,
+                                              accessibilityLabel: l10n.s.mixerInputTitle,
+                                              valueLabel: valueLabel, inputVolume: volume) {
+                            Text(valueLabel)
+                                .font(.system(size: 10.5, weight: .medium))
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        } onCommit: {
+                            inputManager.setInputVolume($0)
+                        }
                     }
+                    .disabled(micMute.isMuted)
+
+                    inputDeviceMenu
+                        .frame(width: Self.inlineDevicePickerWidth)
                 }
-                .disabled(micMute.isMuted)
+            } else {
+                HStack(spacing: 8) {
+                    Label {
+                        Text(l10n.s.mixerInputTitle)
+                            .font(.system(size: 11.5, weight: .medium))
+                    } icon: {
+                        Image(systemName: "mic.fill")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .frame(width: 16)
+                    }
+                    .foregroundStyle(.secondary)
+
+                    Spacer(minLength: 6)
+
+                    inputDeviceMenu
+                        .frame(width: 164)
+                }
             }
 
             if inputManager.inputDevices.isEmpty {
@@ -372,6 +370,28 @@ struct MixerSection: View {
                 inputMessage(warning.message, systemImage: "exclamationmark.triangle")
             }
         }
+    }
+
+    private var inputDeviceMenu: some View {
+        Picker(l10n.s.mixerInputTooltip, selection: inputSelectionBinding) {
+            Text(l10n.s.mixerOutputDefault)
+                .tag(MixerRoutingSupport.systemDefaultSelectionID)
+            ForEach(inputManager.inputDevices) { device in
+                Text(inputDeviceTitle(device))
+                    .tag(device.uid)
+            }
+            if !audioPriority.inputPriorityEnabled,
+               let selected = inputManager.preferredInputDeviceUID,
+               inputManager.preferredUnavailable {
+                Text(l10n.s.mixerInputUnavailable)
+                    .tag(selected)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+        .controlSize(.small)
+        .disabled(inputManager.inputDevices.isEmpty)
+        .help(l10n.s.mixerInputTooltip)
     }
 
     private var inputSelectionBinding: Binding<String> {
