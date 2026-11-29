@@ -268,6 +268,8 @@ if (( TEST )); then
         Sources/Vorssaint/Core/ThemeStrings.swift
         Sources/Vorssaint/Core/KeyboardHapticsStrings.swift
         Sources/Vorssaint/Core/SwitcherPeekStrings.swift
+        Sources/Vorssaint/Core/DeviceScrollStrings.swift
+        Sources/Vorssaint/Services/DeviceScroll/DeviceScrollDirectionSupport.swift
         Sources/Vorssaint/Core/NotchStrings.swift
         Sources/Vorssaint/Core/NotchTourStrings.swift
         Sources/Vorssaint/Core/NotchEditorStrings.swift

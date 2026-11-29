@@ -130,8 +130,11 @@ struct ScrollDirectionPreferences {
     init(isAvailable: (AppFeature) -> Bool,
          boolFor: (String) -> Bool,
          stringFor: (String) -> String?) {
-        invertVertical = isAvailable(.scrollInverter) && boolFor(DefaultsKey.scrollInverterEnabled)
-        invertHorizontal = isAvailable(.scrollInverter) && boolFor(DefaultsKey.scrollInverterHorizontalEnabled)
+        // Per-device directions own the flip while they are on; turning a
+        // mouse here as well would cancel the device's own choice.
+        let perDevice = isAvailable(.deviceScrollDirection) && boolFor(DefaultsKey.deviceScrollDirectionEnabled)
+        invertVertical = !perDevice && isAvailable(.scrollInverter) && boolFor(DefaultsKey.scrollInverterEnabled)
+        invertHorizontal = !perDevice && isAvailable(.scrollInverter) && boolFor(DefaultsKey.scrollInverterHorizontalEnabled)
         horizontalModifier = isAvailable(.scrollHorizontal) && boolFor(DefaultsKey.scrollHorizontalEnabled)
             ? ScrollHorizontalModifier(storageValue: stringFor(DefaultsKey.scrollHorizontalModifier)) : nil
         zoom = ScrollZoomPreferences(isAvailable: isAvailable(.scrollZoom),

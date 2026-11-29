@@ -1157,6 +1157,7 @@ extension AppFeature {
         case .middleClick: return s.middleClickSection
         case .keyboardDebounce: return s.keyDebounceName
         case .keyboardHaptics: return FeatureStrings.keyboardHaptics(language).name
+        case .deviceScrollDirection: return FeatureStrings.deviceScroll(language).name
         case .textSnippets: return FeatureStrings.snippets(language).pageTitle
         case .superKey: return FeatureStrings.superKey(language).pageTitle
         case .mouseClickDebounce:
@@ -1245,6 +1246,7 @@ extension AppFeature {
         case .middleClick: return hub.descMiddleClick
         case .keyboardDebounce: return hub.descKeyboardDebounce
         case .keyboardHaptics: return FeatureStrings.keyboardHaptics(L10n.shared.language).hubDescription
+        case .deviceScrollDirection: return FeatureStrings.deviceScroll(L10n.shared.language).hubDescription
         case .textSnippets: return FeatureStrings.snippets(L10n.shared.language).hubDescription
         case .superKey: return FeatureStrings.superKey(L10n.shared.language).hubDescription
         case .mouseClickDebounce:

@@ -602,6 +602,7 @@ struct SettingsView: View {
         case .dock: DockSettings()
         case .keyDebounce: KeyboardDebounceSettings()
         case .keyboardHaptics: KeyboardHapticsSettings()
+        case .deviceScroll: DeviceScrollSettings()
         case .superKey: SuperKeySettings()
         case .cutPaste: CutPasteSettings()
         case .autoQuit: AutoQuitSettings()

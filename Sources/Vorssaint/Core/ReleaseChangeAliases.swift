@@ -87,6 +87,7 @@ enum ReleaseChangeAliases {
         case .keyboardDebounce: return ["keyboard debounce", "key debounce", "debounce",
             "keyboard and mouse debounce"]
         case .keyboardHaptics: return ["keyboard haptics", "haptic", "haptics"]
+        case .deviceScrollDirection: return ["scroll direction per device", "per-device scroll direction"]
         case .textSnippets: return ["text snippets", "snippets", "snippet"]
         case .superKey: return ["super key"]
         case .quitWindowProtection: return ["quit protection", "quit & close protection",

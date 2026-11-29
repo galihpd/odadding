@@ -340,6 +340,8 @@ enum DefaultsKey {
     static let keyboardHapticsEnabled = "keyboardHapticsEnabled"
     static let keyboardHapticsStrength = "keyboardHapticsStrength" // KeyboardHapticsStrength.rawValue
     static let keyboardHapticsMode = "keyboardHapticsMode" // KeyboardHapticsMode.rawValue
+    static let deviceScrollDirectionEnabled = "deviceScrollDirectionEnabled"
+    static let deviceScrollDirections = "deviceScrollDirections" // "deviceID=natural|standard" per line
     static let panelUtilityCleaning = "panelUtilityCleaning"
     static let cleaningModeKeepScreenVisible = "cleaningModeKeepScreenVisible"
     static let panelUtilityURLCleaner = "panelUtilityURLCleaner"
@@ -1650,6 +1652,8 @@ enum Defaults {
         DefaultsKey.keyboardHapticsEnabled: false,
         DefaultsKey.keyboardHapticsStrength: KeyboardHapticsStrength.fallback.rawValue,
         DefaultsKey.keyboardHapticsMode: KeyboardHapticsMode.fallback.rawValue,
+        DefaultsKey.deviceScrollDirectionEnabled: false,
+        DefaultsKey.deviceScrollDirections: "",
         DefaultsKey.panelUtilityCleaning: true,
         DefaultsKey.cleaningModeKeepScreenVisible: false,
         DefaultsKey.panelUtilityURLCleaner: true,

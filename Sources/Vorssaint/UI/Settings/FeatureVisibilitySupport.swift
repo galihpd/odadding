@@ -8,7 +8,7 @@ import Foundation
 /// below and the unit tests can reason about pages without pulling UI in.
 enum SettingsPage: Hashable {
     case general, appearance, features, energy, monitor
-    case mouse, switcher, dock, keyDebounce, keyboardHaptics, superKey, cutPaste, autoQuit, quitProtection, cleaner, uninstaller, urlCleaner, homebrew, appUpdates, media, clipboard, windowLayout, shelf, quickTools, textSnippets, screenshot, radialMenu, commandBar, killProcess, portManager, notch, notchMascot
+    case mouse, switcher, dock, keyDebounce, keyboardHaptics, deviceScroll, superKey, cutPaste, autoQuit, quitProtection, cleaner, uninstaller, urlCleaner, homebrew, appUpdates, media, clipboard, windowLayout, shelf, quickTools, textSnippets, screenshot, radialMenu, commandBar, killProcess, portManager, notch, notchMascot
     case shortcuts, advanced, about, releaseNotes, support
 }
 
@@ -358,6 +358,7 @@ extension AppFeature {
             return FeatureSettingsDestination(.mouse, sectionAnchor: .mouseClickDebounce)
         case .keyboardDebounce: return FeatureSettingsDestination(.keyDebounce)
         case .keyboardHaptics: return FeatureSettingsDestination(.keyboardHaptics)
+        case .deviceScrollDirection: return FeatureSettingsDestination(.deviceScroll)
         case .textSnippets: return FeatureSettingsDestination(.textSnippets)
         case .superKey: return FeatureSettingsDestination(.superKey)
 
@@ -481,6 +482,7 @@ enum FeatureVisibilitySupport {
         case .portManager: return [.portManager]
         case .keyDebounce: return [.keyboardDebounce]
         case .keyboardHaptics: return [.keyboardHaptics]
+        case .deviceScroll: return [.deviceScrollDirection]
         case .superKey: return [.superKey]
         case .textSnippets: return [.textSnippets]
         case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]

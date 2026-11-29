@@ -55,6 +55,28 @@ enum PointerInputFeatureTests {
                 && KeyboardHapticsMode.sanitized(nil) == .allKeys,
                "unknown stored haptics choices fall back to medium strength on every key")
 
+        // MARK: Scroll direction per device
+
+        suite.expect(!DeviceScrollDirectionSupport.shouldFlip(desired: .followSystem, systemNatural: true)
+                && DeviceScrollDirectionSupport.shouldFlip(desired: .standard, systemNatural: true)
+                && !DeviceScrollDirectionSupport.shouldFlip(desired: .natural, systemNatural: true)
+                && DeviceScrollDirectionSupport.shouldFlip(desired: .natural, systemNatural: false),
+               "a device is turned only when its choice differs from macOS's own setting")
+        let storedDirections = DeviceScrollDirectionSupport.encode(["1:2:A": .standard, "3:4:loc9": .natural,
+                                                                   "5:6:B": .followSystem])
+        suite.expect(DeviceScrollDirectionSupport.decode(storedDirections) == ["1:2:A": .standard, "3:4:loc9": .natural]
+                && DeviceScrollDirectionSupport.decode("junk\n7:8:C=sideways") .isEmpty,
+               "device directions round-trip and Follow macOS or unknown values are not stored")
+        let pointingDevices = [PointingDevice(id: "pad", name: "Trackpad", kind: .trackpad, isBuiltIn: true),
+                               PointingDevice(id: "mouse", name: "Mouse", kind: .mouse, isBuiltIn: false)]
+        suite.expect(DeviceScrollDirectionSupport.attribute(lastActive: ("mouse", 0.1), hasGesturePhase: true,
+                                                            devices: pointingDevices) == "mouse"
+                && DeviceScrollDirectionSupport.attribute(lastActive: ("mouse", 3), hasGesturePhase: true,
+                                                          devices: pointingDevices) == "pad"
+                && DeviceScrollDirectionSupport.attribute(lastActive: nil, hasGesturePhase: false,
+                                                          devices: pointingDevices) == "mouse",
+               "a scroll goes to the device that just sent input, else to the kind the event looks like")
+
         // MARK: Keyboard debounce
 
         var debounceState = KeyboardDebounceState()
