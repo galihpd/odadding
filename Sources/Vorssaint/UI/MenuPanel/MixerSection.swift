@@ -927,130 +927,103 @@ private struct MixerRow: View {
     private var isBoosting: Bool { (app.volume * 100).rounded() > 100 }
     private var isAtUnity: Bool { (app.volume * 100).rounded() == 100 }
 
-    /// SoundSource-sized icon spanning the row's two lines (issue #166); the
-    /// bitmap must be requested at this size or the upscale looks blurry.
-    private static let iconPointSize: CGFloat = 32
+    /// Sized for the single-line row; the bitmap must be requested at this
+    /// size or the upscale looks blurry.
+    private static let iconPointSize: CGFloat = 20
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            ZStack(alignment: .bottomTrailing) {
-                Image(nsImage: ResponsibleProcess.icon(for: app.ownerPid,
-                                                       pointSize: Self.iconPointSize))
-                    .resizable()
-                    .frame(width: Self.iconPointSize, height: Self.iconPointSize)
-                if app.isPlaying {
-                    Circle()
-                        .fill(PanelMetricColor.green(for: colorScheme))
-                        .frame(width: 8, height: 8)
-                        .overlay(Circle().stroke(Color(nsColor: .windowBackgroundColor), lineWidth: 1.2))
-                        .offset(x: -1, y: -1)
-                }
-            }
-            .help(arrangementStrings.arrange)
-
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 8) {
-                    Text(app.name)
-                        .font(.system(size: 11.5, weight: .medium))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(arrangementStrings.arrange)
-
-                    Spacer(minLength: 4)
-
-                    // Pin to Top is gone; the menu only holds the call-app switch.
-                    if app.persistenceID != nil, app.supportsVolumeOverride {
-                        Menu { arrangementActions } label: {
-                            Image(systemName: "ellipsis")
-                        }
-                        .menuStyle(.borderlessButton)
-                        .menuIndicator(.hidden)
-                        .fixedSize()
-                        .help(arrangementStrings.actions)
-                        .accessibilityLabel("\(arrangementStrings.actions): \(app.name)")
-                    }
-                    if !app.isBypassed {
-                        outputPicker
+        // One row, like the Output and Microphone rows above: icon, slider,
+        // percent, output picker. The name lives in the tooltip.
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .center, spacing: 8) {
+                ZStack(alignment: .bottomTrailing) {
+                    Image(nsImage: ResponsibleProcess.icon(for: app.ownerPid,
+                                                           pointSize: Self.iconPointSize))
+                        .resizable()
+                        .frame(width: Self.iconPointSize, height: Self.iconPointSize)
+                        .opacity(app.volume <= 0.001 ? 0.45 : 1)
+                    if app.isPlaying {
+                        Circle()
+                            .fill(PanelMetricColor.green(for: colorScheme))
+                            .frame(width: 7, height: 7)
+                            .overlay(Circle().stroke(Color(nsColor: .windowBackgroundColor), lineWidth: 1.2))
+                            .offset(x: 1, y: 1)
                     }
                 }
+                .contentShape(Rectangle())
+                .onTapGesture { if !app.isBypassed { mixer.toggleMute(app) } }
+                .accessibilityLabel(app.name)
+                .help("\(app.name) — \(arrangementStrings.arrange)")
 
                 if app.isBypassed {
                     Text(app.supportsVolumeOverride ? sharingStrings.protectedCaption : l10n.s.mixerBypassedCaption)
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
-                        .lineLimit(app.supportsVolumeOverride ? nil : 2)
+                        .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
                 } else {
-                    HStack(spacing: 8) {
-                        MixerVolumeSlider(value: volumeBinding,
-                                          normalTint: normalTint,
-                                          boostTint: boostColor,
-                                          isBoosting: isBoosting,
-                                          accentRevision: accentRevision,
-                                          glassEnabled: glassEnabled,
-                                          maximum: AppVolumeMixer.maxVolume,
-                                          accessibilityLabel: app.name)
+                    MixerVolumeSlider(value: volumeBinding,
+                                      normalTint: normalTint,
+                                      boostTint: boostColor,
+                                      isBoosting: isBoosting,
+                                      accentRevision: accentRevision,
+                                      glassEnabled: glassEnabled,
+                                      maximum: AppVolumeMixer.maxVolume,
+                                      accessibilityLabel: app.name)
 
-                        EditableVolumePercent(currentPercent: MixerRoutingSupport.displayPercent(forVolume: app.volume),
-                                              maximumPercent: Int(AppVolumeMixer.maxVolume * 100),
-                                              width: 42,
-                                              editorID: "app:\(app.id)",
-                                              editingID: $editingVolumeID,
-                                              accessibilityLabel: app.name) {
-                            HStack(spacing: 2) {
-                                if isBoosting {
-                                    Image(systemName: "bolt.fill")
-                                        .font(.system(size: 8, weight: .bold))
-                                        .foregroundStyle(boostColor)
-                                }
-                                Text("\(MixerRoutingSupport.displayPercent(forVolume: app.volume))%")
-                                    .font(.system(size: 10.5, weight: .medium))
-                                    .monospacedDigit()
-                                    .foregroundStyle(isBoosting ? boostColor : Color.secondary)
+                    EditableVolumePercent(currentPercent: MixerRoutingSupport.displayPercent(forVolume: app.volume),
+                                          maximumPercent: Int(AppVolumeMixer.maxVolume * 100),
+                                          width: 42,
+                                          editorID: "app:\(app.id)",
+                                          editingID: $editingVolumeID,
+                                          accessibilityLabel: app.name) {
+                        HStack(spacing: 2) {
+                            if isBoosting {
+                                Image(systemName: "bolt.fill")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(boostColor)
                             }
-                        } onCommit: {
-                            mixer.setVolume($0, for: app)
-                        }
-
-                        Button {
-                            mixer.setVolume(1, for: app)
-                        } label: {
-                            Image(systemName: "arrow.counterclockwise")
-                                .font(.system(size: 9.5, weight: .semibold))
+                            Text("\(MixerRoutingSupport.displayPercent(forVolume: app.volume))%")
+                                .font(.system(size: 10.5, weight: .medium))
+                                .monospacedDigit()
                                 .foregroundStyle(isBoosting ? boostColor : Color.secondary)
-                                .frame(width: 14)
                         }
-                        .buttonStyle(.plain)
-                        .help(l10n.s.mixerResetTooltip)
-                        .opacity(isAtUnity ? 0 : 1)
-                        .disabled(isAtUnity)
+                    } onCommit: {
+                        mixer.setVolume($0, for: app)
+                    }
+                }
 
-                        Button {
-                            mixer.toggleMute(app)
-                        } label: {
-                            Image(systemName: app.volume <= 0.001 ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                                .font(.system(size: 10))
-                                .foregroundStyle(app.volume <= 0.001
-                                                 ? PanelMetricColor.red(for: colorScheme)
-                                                 : Color.secondary)
-                                .frame(width: 16)
-                        }
-                        .buttonStyle(.plain)
+                if app.persistenceID != nil, app.supportsVolumeOverride {
+                    Menu { arrangementActions } label: {
+                        Image(systemName: "ellipsis")
                     }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help(arrangementStrings.actions)
+                    .accessibilityLabel("\(arrangementStrings.actions): \(app.name)")
+                }
+                if !app.isBypassed {
+                    outputPicker
+                }
+            }
 
-                    if app.supportsVolumeOverride {
-                        Label(sharingStrings.sharingWarning, systemImage: "exclamationmark.triangle")
-                            .font(.system(size: 9.5))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if app.outputDeviceUnavailable {
-                        Label(l10n.s.mixerOutputFallback, systemImage: "speaker.badge.exclamationmark")
-                            .font(.system(size: 9.5))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            if !app.isBypassed {
+                if app.supportsVolumeOverride {
+                    Label(sharingStrings.sharingWarning, systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, Self.iconPointSize + 8)
+                }
+                if app.outputDeviceUnavailable {
+                    Label(l10n.s.mixerOutputFallback, systemImage: "speaker.badge.exclamationmark")
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, Self.iconPointSize + 8)
                 }
             }
         }
@@ -1058,6 +1031,9 @@ private struct MixerRow: View {
         .accessibilityAction(named: Text(arrangementStrings.moveUp)) { moveUp?() }
         .accessibilityAction(named: Text(arrangementStrings.moveDown)) { moveDown?() }
         .contextMenu {
+            if !app.isBypassed, !isAtUnity {
+                Button(l10n.s.mixerResetTooltip) { mixer.setVolume(1, for: app) }
+            }
             if app.persistenceID != nil {
                 arrangementActions
                 Divider()
@@ -1109,7 +1085,7 @@ private struct MixerRow: View {
         .labelsHidden()
         .pickerStyle(.menu)
         .controlSize(.small)
-        .frame(width: 112)
+        .frame(width: 116)
         .help(l10n.s.mixerOutputTooltip)
     }
 

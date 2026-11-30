@@ -1729,12 +1729,10 @@ enum MixerFeatureTests {
         let rowList = section(from: "private var rowList: some View {", to: "private func updateArrangement")
         suite.expect(!rowList.isEmpty && !rowList.contains(".help("),
                "the mixer row does not replace its controls' tooltips with the reorder hint")
-        let icon = section(from: "ZStack(alignment: .bottomTrailing) {", to: "VStack(alignment: .leading, spacing: 5)")
-        let name = section(from: "Text(app.name)", to: "Spacer(minLength: 4)")
-        let hint = ".help(arrangementStrings.arrange)"
-        suite.expect(icon.contains("ResponsibleProcess.icon(for: app.ownerPid") && icon.hasSuffix(hint)
-                && !name.isEmpty && name.hasSuffix(hint)
-                && panel.components(separatedBy: hint).count == 3,
-               "the reorder hint remains on both the app icon and name")
+        let icon = section(from: "ZStack(alignment: .bottomTrailing) {", to: "if app.isBypassed {")
+        suite.expect(icon.contains("ResponsibleProcess.icon(for: app.ownerPid")
+                && icon.contains("arrangementStrings.arrange)")
+                && panel.components(separatedBy: "arrangementStrings.arrange").count == 2,
+               "the reorder hint stays on the app icon of the single-line row")
     }
 }
