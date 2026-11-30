@@ -956,15 +956,10 @@ private struct MixerRow: View {
                         .truncationMode(.middle)
                         .help(arrangementStrings.arrange)
 
-                    if isPinned {
-                        Image(systemName: "pin.fill")
-                            .font(.system(size: 9))
-                            .foregroundStyle(.secondary)
-                            .accessibilityLabel(arrangementStrings.pin)
-                    }
                     Spacer(minLength: 4)
 
-                    if app.persistenceID != nil {
+                    // Pin to Top is gone; the menu only holds the call-app switch.
+                    if app.persistenceID != nil, app.supportsVolumeOverride {
                         Menu { arrangementActions } label: {
                             Image(systemName: "ellipsis")
                         }
@@ -1075,12 +1070,7 @@ private struct MixerRow: View {
 
     @ViewBuilder
     private var arrangementActions: some View {
-        Button(action: togglePin) {
-            Label(isPinned ? arrangementStrings.unpin : arrangementStrings.pin,
-                  systemImage: isPinned ? "pin.slash" : "pin")
-        }
         if app.supportsVolumeOverride {
-            Divider()
             Toggle(sharingStrings.allowVolumeControl, isOn: Binding(
                 get: { !app.isBypassed },
                 set: { mixer.setCallAppVolumeControl($0, for: app) }))

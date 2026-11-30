@@ -2573,7 +2573,9 @@ enum Defaults {
     }
 
     static func sanitizedDefaultDuration(_ minutes: Int) -> Int {
-        allowedDurations.contains(minutes) ? minutes : 0
+        // The panel ruler picks any 15-minute step up to 8 hours.
+        allowedDurations.contains(minutes) || (minutes > 0 && minutes <= 480 && minutes.isMultiple(of: 15))
+            ? minutes : 0
     }
 
     static func sanitizedBatteryLimit(_ percent: Int) -> Int {

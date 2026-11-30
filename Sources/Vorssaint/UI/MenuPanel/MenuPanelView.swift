@@ -2728,6 +2728,38 @@ struct KeepAwakeCard: View {
     /// An edit not started yet; only starting saves it, so the switch keeps
     /// restarting the session that actually ran.
     @State private var untilDraft: Date?
+    /// A ruler pick not started yet.
+    @State private var pickedDraft: Int?
+
+    private var pickedMinutes: Int {
+        if let pickedDraft { return pickedDraft }
+        if showsSessionPick, let running = awake.sessionMinutes { return running }
+        return Defaults.sanitizedDefaultDuration(defaultDuration)
+    }
+
+    private var pickedBinding: Binding<Int> {
+        Binding(get: { pickedMinutes }, set: { pickedDraft = $0 })
+    }
+
+    private var isRunningPick: Bool {
+        showsSessionPick && awake.sessionMinutes == pickedMinutes
+    }
+
+    @ViewBuilder
+    private var pickedLabel: some View {
+        Group {
+            if isRunningPick, let end = awake.endDate {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    Text(Self.countdownText(until: end))
+                }
+            } else {
+                Text(KeepAwakeDurationRuler.label(for: pickedMinutes))
+            }
+        }
+        .font(.system(size: 22, weight: .light).monospacedDigit())
+        .foregroundStyle(Color.appAccent)
+        .lineLimit(1)
+    }
 
     /// Only the hour and minute matter; `resolvedUntilDate` picks the next one.
     private var untilTime: Binding<Date> {
@@ -2776,24 +2808,24 @@ struct KeepAwakeCard: View {
                         .labelsHidden()
                 }
 
-                // One click starts (or switches) a session; clicking the
-                // highlighted chip stops it. The switch reuses the last pick.
-                // The menu bar panel is narrower than the island, so the row
-                // folds into two rows of four when a single row would truncate.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 4) {
-                        ForEach(DurationPicker.choices, id: \.self, content: durationChip)
-                        untilChip
-                    }
-                    VStack(spacing: 4) {
-                        HStack(spacing: 4) {
-                            ForEach(DurationPicker.choices.prefix(4), id: \.self, content: durationChip)
-                        }
-                        HStack(spacing: 4) {
-                            ForEach(DurationPicker.choices.dropFirst(4), id: \.self, content: durationChip)
-                            untilChip
+                // Drag the ruler to pick a duration, then Start. While the
+                // picked duration is the running one, the button stops it.
+                KeepAwakeDurationRuler(minutes: pickedBinding)
+
+                HStack(spacing: 8) {
+                    pickedLabel
+                    Spacer(minLength: 4)
+                    untilChip
+                    Button(isRunningPick ? "Stop" : "Start") {
+                        if isRunningPick {
+                            awake.toggle()
+                        } else {
+                            awake.activate(minutes: pickedMinutes)
+                            pickedDraft = nil
                         }
                     }
+                    .buttonStyle(KeepAwakeChipStyle(isSelected: true))
+                    .frame(width: 64)
                 }
 
                 // Shown in both states so starting or stopping never changes
@@ -3030,38 +3062,6 @@ struct KeepAwakeCard: View {
         .foregroundStyle(.secondary)
     }
 
-    private func durationChip(_ minutes: Int) -> some View {
-        let selected = showsSessionPick && awake.sessionMinutes == minutes
-        return Button {
-            if selected {
-                awake.toggle()
-            } else {
-                awake.activate(minutes: minutes)
-            }
-        } label: {
-            // Every timed chip reserves "0:00:00", so ViewThatFits measures the
-            // countdown and neither a start nor an extend can overflow the row.
-            ZStack {
-                Text(DurationPicker.shortTitle(for: minutes, l10n.s, l10n.language))
-                if minutes > 0 {
-                    Text("0:00:00").hidden()
-                }
-            }
-                .opacity(selected && awake.endDate != nil ? 0 : 1)
-                .overlay {
-                    if selected, let end = awake.endDate {
-                        TimelineView(.periodic(from: .now, by: 1)) { _ in
-                            Text(Self.countdownText(until: end))
-                                .fixedSize()
-                        }
-                    }
-                }
-        }
-        .buttonStyle(KeepAwakeChipStyle(isSelected: selected))
-        .accessibilityLabel(DurationPicker.title(for: minutes, l10n.s))
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
     private var untilChip: some View {
         KeepAwakeEndTimePicker(selection: untilTime,
                                activeEnd: showsSessionPick && awake.sessionMinutes == nil ? awake.endDate : nil,
@@ -3105,22 +3105,7 @@ struct KeepAwakeCard: View {
     }
 
     private var chipHint: String {
-        switch l10n.language {
-        case .enUS: return "Click a chip to start. Click it again to stop"
-        case .ptBR: return "Clique em um chip para iniciar. Clique de novo para parar"
-        case .tr: return "Başlatmak için bir çipe tıklayın. Durdurmak için tekrar tıklayın"
-        case .ru: return "Нажмите на чип, чтобы начать. Нажмите снова, чтобы остановить"
-        case .es: return "Haz clic en un chip para empezar. Vuelve a hacer clic para detener"
-        case .sk: return "Kliknutím na čip spustíte. Ďalším kliknutím zastavíte"
-        case .de: return "Chip anklicken zum Starten. Erneut anklicken zum Beenden"
-        case .fr: return "Cliquer sur une puce pour démarrer. Cliquer à nouveau pour arrêter"
-        case .it: return "Fai clic su un chip per iniziare. Fai di nuovo clic per fermare"
-        case .ja: return "チップをクリックで開始、もう一度クリックで停止"
-        case .ko: return "칩을 클릭하면 시작하고, 다시 클릭하면 멈춥니다"
-        case .uk: return "Натисніть на чип, щоб почати. Натисніть ще раз, щоб зупинити"
-        case .zhHans: return "点按一个标签即可开始，再次点按即可停止"
-        case .zhTW, .zhHK: return "點按一個標籤即可開始，再次點按即可停止"
-        }
+        "Drag the ruler to pick a duration, then press Start"
     }
 
     private var automationStrings: KeepAwakeAutomationStrings {
@@ -3217,6 +3202,7 @@ enum DurationPicker {
         case 120: return s.hours2
         case 240: return s.hours4
         case 480: return s.hours8
+        case let other where other > 0: return KeepAwakeDurationRuler.label(for: other)
         default: return s.indefinite
         }
     }
